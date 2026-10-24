@@ -225,7 +225,10 @@ map("n", "<leader>gH", function()
     return
   end
 
-  Snacks.terminal({ "hunk", "diff", "HEAD" }, { cwd = LazyVim.root.git(), win = { style = "lazygit" } })
+  Snacks.terminal({ "hunk", "diff", "HEAD" }, {
+    cwd = LazyVim.root.git(),
+    win = { style = "lazygit", width = 0.98, height = 0.98 },
+  })
 end, { desc = "Hunk Diff (Root Dir)" })
 
 map("n", "<leader>yP", function()

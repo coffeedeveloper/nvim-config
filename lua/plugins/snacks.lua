@@ -2,6 +2,7 @@ return {
   {
     "folke/snacks.nvim",
     opts = {
+      lazygit = { win = { width = 0.98, height = 0.98 } },
       picker = {
         actions = {
           toggle_node_modules = function(picker)

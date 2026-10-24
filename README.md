@@ -2,7 +2,7 @@
 
 Personal [LazyVim](https://www.lazyvim.org/) configuration for macOS. It includes
 Git review tools, a Markdown workflow, project task running via Overseer, one-key
-launch of the project in external editors, and Go, Python, and modern frontend
+launch of the project in external editors, and Go, Rust, PHP, Python, and modern frontend
 language support.
 
 ## Requirements
@@ -159,6 +159,8 @@ LazyVim extras are declared in [lazyvim.json](./lazyvim.json).
 | Area | Language server / tools | Notes |
 | --- | --- | --- |
 | Go | `gopls`, `goimports`, `gofumpt`, `golangci-lint`, Delve | Go imports and formatting are applied through Conform. |
+| Rust | `rust-analyzer`, rustaceanvim, Clippy, rustfmt, CodeLLDB | Cargo completion via crates.nvim; default Cargo features are respected. |
+| PHP | Intelephense, PHP-CS-Fixer / Pint, PHPCS, Xdebug adapter | Project-local tools take priority; PHPCS runs only with a project ruleset. |
 | Python | `pyright`, `ruff`, `venv-selector`, `debugpy` | Pyright supplies type analysis; Ruff supplies linting. |
 | TypeScript / JavaScript | `tsc`, ESLint, Biome, OXC, Prettier | TypeScript inlay hints are enabled. `tsc` and ESLint supply diagnostics. |
 | JSON / JSONC / JSON5 | `jsonls`, SchemaStore | Schema validation and formatting are enabled. |
@@ -166,6 +168,47 @@ LazyVim extras are declared in [lazyvim.json](./lazyvim.json).
 | YAML | `yamlls`, SchemaStore | Schema validation and formatting are enabled. |
 | Other enabled extras | Docker, Git, Markdown, SQL | Standard LazyVim language support. |
 | Editor extras | outline, overseer | Symbol outline on `<Space>cs`; task runner on `<Space>o*`. |
+
+### Go / Rust / PHP
+
+The language extras and DAP core provide completion, navigation, formatting and
+breakpoint debugging. Save formatting uses Go's `goimports` then `gofumpt`, Rust's
+LSP formatter (rustfmt), and PHP's project-local `vendor/bin/pint` when available,
+otherwise PHP-CS-Fixer (project-local executable preferred).
+
+Install the language runtimes yourself; Mason manages editor tools, not runtimes:
+
+```sh
+# macOS, if missing:
+brew install go php composer
+# For an existing rustup installation:
+rustup component add rust-analyzer rustfmt clippy
+```
+
+Restart Neovim after installing runtimes. `:Lazy` and `:Mason` show plugin and tool
+installation status. Rust uses rustup's `rust-analyzer`, not a second Mason LSP.
+`golangci-lint` runs only when `.golangci.{yml,yaml,toml,json}` exists; PHPCS runs
+only with `phpcs.xml`, `.phpcs.xml`, or their `.dist` variants. The PHP ruleset is
+passed explicitly, including when editing a nested file. LSP diagnostics remain
+available without these optional lint configurations.
+
+| Key / command | Action |
+| --- | --- |
+| `<Space>cf` | Format current buffer |
+| `<Space>ca` / `<Space>cr` | Code actions / rename |
+| `<Space>db` / `<Space>dc` | Toggle breakpoint / start or continue debugging |
+| `<Space>du` | Toggle debugger UI |
+| `<Space>cR` (Rust) | Rust code actions |
+| `<Space>dr` (Rust) | Select a Rust debug target |
+| `:RustLsp runnables` | Run a Rust binary or test |
+| `:DapGoTest` | Debug the nearest Go test |
+
+PHP debugging listens on `127.0.0.1:9003`. Install and enable Xdebug in your PHP
+runtime with `xdebug.mode=debug` and `xdebug.client_port=9003`, start the listener
+with `<Space>dc`, then trigger the PHP request with `XDEBUG_SESSION=1` (or run a
+CLI command with `XDEBUG_SESSION=1 php script.php`). For containers or remote PHP,
+configure `hostname` / `pathMappings` in a project `.vscode/launch.json` to match
+its network and filesystem paths.
 
 For frontend filetypes, the formatter is selected from the project configuration:
 
