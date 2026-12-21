@@ -74,12 +74,20 @@ return {
   {
     "jay-babu/mason-nvim-dap.nvim",
     -- Language extras already install adapters through Mason; avoid concurrent installs.
-    opts = { automatic_installation = { exclude = { "php", "delve", "codelldb" } } },
+    opts = {
+      automatic_installation = { exclude = { "php", "delve", "codelldb" } },
+      -- nvim-dap-go already registers the Go launch and attach configurations.
+      handlers = { delve = function() end },
+    },
   },
   {
     "mfussenegger/nvim-dap",
     opts = function()
       local dap = require("dap")
+      require("dap-python").resolve_python = function()
+        local root = vim.fs.root(0, { "pyproject.toml", "pyrightconfig.json", "setup.py", "requirements.txt", ".git" })
+        return require("config.python").interpreter(root or vim.fn.getcwd())
+      end
       dap.configurations.php = {
         {
           type = "php",

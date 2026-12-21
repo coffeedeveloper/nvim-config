@@ -56,6 +56,7 @@ Useful commands:
 | `<C-n>` / `<C-p>` | Move down / up |
 | `<C-d>` | Delete character under cursor |
 | `<C-k>` | Delete to end of line |
+| `<C-g>k` | Show LSP signature help in insert mode |
 
 ### Normal mode
 
@@ -147,6 +148,7 @@ restores it when Neovim starts without an explicit file (including `nvim .`).
 
 ## Git workflow
 
+- **LazyGit** opens at the Git root with `<Space>gg` or in the current directory with `<Space>gG`. Snacks uses the `nvim-remote` edit preset.
 - **Gitsigns** shows changed-line signs and, after a 300 ms pause, the author, date,
   and summary for the current line. The annotation is shown at the end of that line.
 - **Hunk** opens `hunk diff` from the current Git root with `<Space>gH`.
@@ -210,14 +212,44 @@ CLI command with `XDEBUG_SESSION=1 php script.php`). For containers or remote PH
 configure `hostname` / `pathMappings` in a project `.vscode/launch.json` to match
 its network and filesystem paths.
 
-For frontend filetypes, the formatter is selected from the project configuration:
+### Tests and Python environments
+
+Neotest runs Go tests, Python tests, Vitest and Jest. Install the relevant runner
+in the project. For JavaScript and TypeScript, declare Vitest or Jest in
+`package.json` so the adapter can recognize the suite.
+
+| Key | Action |
+| --- | --- |
+| `<Space>tr` / `<Space>td` | Run / debug the nearest test |
+| `<Space>tt` / `<Space>tT` | Run the current file / current directory |
+| `<Space>tl` | Repeat the last run |
+| `<Space>ts` / `<Space>to` | Toggle the test tree / open test output |
+| `<Space>tS` | Stop a test run |
+
+Use `<Space>cv` to select a Python environment. Pyright, debugpy and Neotest
+prefer an active virtualenv or Conda environment, then look for a local
+`.venv`, `venv`, `env` or `.env` directory. Ruff handles formatting and linting.
+
+### Frontend debugging and formatting
+
+Use `<Space>dc` and choose **Launch file** for Node scripts. TypeScript launches
+prefer the nearest project `node_modules/.bin/tsx`, then `tsx` on PATH, then
+Node. Native Node execution requires a compatible Node version and erasable
+types. Install `tsx` in the project for scripts that need extra transformation.
+
+For browser apps, start the development server first. Choose **Chrome: debug
+dev server** and enter its URL (default `http://localhost:5173`). The web root
+defaults to the nearest package directory. Use a project `.vscode/launch.json`
+for custom source mappings.
+
+Conform chooses one frontend formatter per buffer in this order.
 
 1. `biome.json`, `biome.jsonc`, `.biome.json`, or `.biome.jsonc` → `biome check`
-2. `.oxfmtrc.json`, `.oxfmtrc.jsonc`, `oxfmt.config.ts`, or a Vite config → `oxfmt`
+2. `.oxfmtrc.json`, `.oxfmtrc.jsonc` or `oxfmt.config.ts` → `oxfmt`
 3. Otherwise → Prettier
 
-Only one formatter runs per buffer. ESLint auto-formatting is disabled so it does not
-compete with Biome, OXC, or Prettier.
+A Vite config alone keeps Prettier. ESLint supplies diagnostics with automatic
+formatting disabled. Biome check can also organize imports and apply safe fixes.
 
 ## UI and editing
 
@@ -245,10 +277,13 @@ compete with Biome, OXC, or Prettier.
     │   ├── autocmds.lua     # Markdown spell checking (en + cjk, camel)
     │   ├── keymaps.lua      # General mappings, Hunk, node_modules, external editors, Markdown opener
     │   ├── lazy.lua         # lazy.nvim bootstrap
-    │   └── options.lua      # Shared options and spellfile
+    │   ├── options.lua      # Shared options and spellfile
+    │   └── python.lua       # Python interpreter selection
     └── plugins/
         ├── bash.lua         # Bash Tree-sitter grammar for sh buffers
-        ├── frontend.lua     # Biome / OXC / Prettier selection
+        ├── backend.lua      # Backend tools and debugging
+        ├── frontend.lua     # Web debugging and formatter selection
+        ├── tests.lua        # Neotest adapters and discovery
         ├── gitsigns.lua     # Current-line blame
         ├── markdown.lua     # Disable Markdown lint diagnostics
         ├── noice.lua        # Suppress transient LSP progress popups

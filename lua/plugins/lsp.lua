@@ -13,20 +13,36 @@ return {
     opts.servers["*"].keys = opts.servers["*"].keys or {}
     table.insert(opts.servers["*"].keys, { "<c-k>", false, mode = "i" })
 
-    -- 强制开启 vtsls 变量类型 inlay hints（LazyVim 默认关闭 variableTypes）
-    local ts_hints = {
-      variableTypes = { enabled = true },
-      parameterNames = { enabled = "all" },
-      parameterTypes = { enabled = true },
-      propertyDeclarationTypes = { enabled = true },
-      functionLikeReturnTypes = { enabled = true },
-      enumMemberValues = { enabled = true },
-    }
-    opts.servers.tsgo = opts.servers.tsgo or {}
-    opts.servers.tsgo.settings = opts.servers.tsgo.settings or {}
-    opts.servers.tsgo.settings.typescript = opts.servers.tsgo.settings.typescript or {}
-    opts.servers.tsgo.settings.typescript.inlayHints =
-      vim.tbl_deep_extend("force", opts.servers.tsgo.settings.typescript.inlayHints or {}, ts_hints)
+    table.insert(opts.servers["*"].keys, {
+      "<c-g>k",
+      vim.lsp.buf.signature_help,
+      mode = "i",
+      desc = "Signature Help",
+      has = "signatureHelp",
+    })
+
+    -- The native TypeScript server shares this settings namespace with JavaScript.
+    local tsc = opts.servers.tsc
+    if tsc then
+      tsc.settings = vim.tbl_deep_extend("force", tsc.settings or {}, {
+        ["js/ts"] = {
+          inlayHints = {
+            variableTypes = { enabled = true },
+            parameterNames = { enabled = "all" },
+            functionLikeReturnTypes = { enabled = true },
+          },
+        },
+      })
+    end
+
+    opts.servers.pyright = opts.servers.pyright or {}
+    opts.servers.pyright.before_init = function(_, config)
+      local python = require("config.python").interpreter(config.root_dir)
+      if python then
+        config.settings.python = config.settings.python or {}
+        config.settings.python.pythonPath = config.settings.python.pythonPath or python
+      end
+    end
     return opts
   end,
 }
