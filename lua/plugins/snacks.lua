@@ -27,6 +27,7 @@ return {
         },
         sources = {
           explorer = {
+            git_status_open = true, -- Keep Git status colors on expanded folders.
             hidden = true,  -- 显示 . 开头的隐藏文件
             ignored = true, -- 显示 .gitignore 中的文件
             exclude = { "node_modules", ".git" },

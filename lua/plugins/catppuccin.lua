@@ -27,6 +27,14 @@ return {
         dark = "macchiato",
         light = "latte",
       },
+      custom_highlights = function(colors)
+        return {
+          SnacksPickerGitStatusAdded = { fg = colors.green },
+          SnacksPickerGitStatusUntracked = { fg = colors.green },
+          -- Snacks uses one highlight for all staged files in the explorer.
+          SnacksPickerGitStatusStaged = { fg = colors.green },
+        }
+      end,
     },
   },
   {
