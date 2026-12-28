@@ -12,7 +12,7 @@ language support.
 - [ripgrep](https://github.com/BurntSushi/ripgrep) and [fd](https://github.com/sharkdp/fd)
 - A [Nerd Font](https://www.nerdfonts.com/) for icons
 - A C compiler such as Xcode Command Line Tools for Treesitter parsers
-- [Hunk](https://www.hunk.dev/) for `<Space>gH`
+- [Hunk](https://www.hunk.dev/) for `<Space>gH`, `<Space>gT`, and `<Space>gC`
 - macOS for the `<Space>mo` external Markdown opener; the default app is Visual
   Studio Code, configurable via `markdown_external_app` in `lua/config/keymaps.lua`
 - Visual Studio Code, WebStorm, or Zed for the `<Space>pc` / `<Space>pw` / `<Space>pz`
@@ -65,6 +65,8 @@ Useful commands:
 | `<Space>e` | Toggle the Snacks Explorer at the project root |
 | `<Space>fv` | Terminal in a right split, rooted at the project |
 | `<Space>gH` | Review the Git working tree in Hunk, in a LazyGit-style float |
+| `<Space>gT` | Browse Git history in Hunk |
+| `<Space>gC` | Search and compare branches or tags in Hunk |
 | `<Space>ub` | Toggle Gitsigns current-line blame |
 | `<Space>yP` | Copy the current file's absolute path |
 | `<Space>yp` | Copy the current file's path relative to the project root |
@@ -151,8 +153,28 @@ restores it when Neovim starts without an explicit file (including `nvim .`).
 - **LazyGit** opens at the Git root with `<Space>gg` or in the current directory with `<Space>gG`. Snacks uses the `nvim-remote` edit preset.
 - **Gitsigns** shows changed-line signs and, after a 300 ms pause, the author, date,
   and summary for the current line. The annotation is shown at the end of that line.
-- **Hunk** opens `hunk diff` from the current Git root with `<Space>gH`.
-- `mini-diff` is intentionally disabled; Gitsigns is the sole Git change indicator.
+- **Hunk** opens `hunk diff HEAD` with `<Space>gH` and `hunk log` with `<Space>gT`. Both run from the Git root.
+- Gitsigns is the sole Git change indicator. `mini-diff` is disabled.
+
+### Compare branches and tags with Hunk
+
+Press `<Space>gC`, search for the **base**, and press `Enter`. Then search for
+the **target** and press `Enter` again. Hunk opens `base..target` in a floating
+window without switching branches.
+
+Both pickers start with local and remote-tracking branches. Use a prefix to
+narrow the list, or remove it to return to all branches.
+
+| Search | Results |
+| --- | --- |
+| `main` | Matching local and remote-tracking branches |
+| `remote:` | All remote-tracking branches |
+| `remote:origin/main` | Matching remote-tracking branches |
+| `tag:` | All tags |
+| `tag:v1.2` | Matching tags |
+
+Branches checked out in other worktrees are included. Hunk compares committed
+changes only. Run `git fetch` to refresh remote-tracking branches.
 
 ## Languages and tools
 

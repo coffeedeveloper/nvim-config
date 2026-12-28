@@ -218,18 +218,103 @@ map("n", "<leader>fv", function()
   Snacks.terminal(nil, { id = count, cwd = LazyVim.root(), win = { position = "right" } })
 end, { desc = "Terminal Vertical (Root Dir)" })
 
--- Review the current Git working tree in Hunk, using the same floating layout as LazyGit.
-map("n", "<leader>gH", function()
+local function hunk(args, root)
   if vim.fn.executable("hunk") ~= 1 then
     vim.notify("Hunk CLI is not installed or not available on PATH", vim.log.levels.ERROR)
     return
   end
 
-  Snacks.terminal({ "hunk", "diff", "HEAD" }, {
-    cwd = LazyVim.root.git(),
+  Snacks.terminal(vim.list_extend({ "hunk" }, args), {
+    cwd = root or LazyVim.root.git(),
     win = { style = "lazygit", width = 0.98, height = 0.98 },
   })
+end
+
+map("n", "<leader>gH", function()
+  hunk({ "diff", "HEAD" })
 end, { desc = "Hunk Diff (Root Dir)" })
+
+map("n", "<leader>gT", function()
+  hunk({ "log" })
+end, { desc = "Hunk Log (Root Dir)" })
+
+map("n", "<leader>gC", function()
+  local root = LazyVim.root.git()
+  local result = vim.system({
+    "git",
+    "for-each-ref",
+    "--sort=-committerdate",
+    "--format=%(if)%(symref)%(then)%(else)%(refname)%(end)",
+    "refs/heads",
+    "refs/remotes",
+    "refs/tags",
+  }, { cwd = root, text = true }):wait()
+  if result.code ~= 0 then
+    vim.notify(vim.trim(result.stderr), vim.log.levels.ERROR)
+    return
+  end
+
+  local branches, tags, remotes = {}, {}, {}
+  for ref in result.stdout:gmatch("[^\n]+") do
+    if vim.startswith(ref, "refs/remotes/") then
+      table.insert(remotes, { text = ref:sub(#"refs/remotes/" + 1), ref = ref })
+    end
+    local is_tag = vim.startswith(ref, "refs/tags/")
+    local items = is_tag and tags or branches
+    local name = ref:gsub("^refs/heads/", ""):gsub("^refs/remotes/", "remote: "):gsub("^refs/tags/", "")
+    table.insert(items, { text = name, ref = ref })
+  end
+  if #branches + #tags < 2 then
+    vim.notify("Hunk needs at least two branches or tags", vim.log.levels.WARN)
+    return
+  end
+
+  local function pick(base)
+    local source = branches
+    Snacks.picker.pick({
+      title = (base and "Compare " .. base .. " to" or "Hunk · Base") .. " (remote: / tag:)",
+      layout = { preset = "select" },
+      format = "text",
+      filter = {
+        transform = function(_, filter)
+          local previous = source
+          source = branches
+          if vim.startswith(filter.pattern, "remote:") then
+            source = remotes
+            filter.pattern = filter.pattern:gsub("^remote:%s*", "")
+          elseif vim.startswith(filter.pattern, "tag:") then
+            source = tags
+            filter.pattern = filter.pattern:gsub("^tag:%s*", "")
+          end
+          return source ~= previous
+        end,
+      },
+      finder = function()
+        local items = {}
+        for _, item in ipairs(source) do
+          if item.ref ~= base then
+            table.insert(items, { text = item.text, ref = item.ref })
+          end
+        end
+        return items
+      end,
+      confirm = function(picker, item)
+        if not item then
+          return
+        end
+        picker:close()
+        vim.schedule(function()
+          if base then
+            hunk({ "diff", base .. ".." .. item.ref }, root)
+          else
+            pick(item.ref)
+          end
+        end)
+      end,
+    })
+  end
+  pick()
+end, { desc = "Hunk Compare Branches or Tags" })
 
 map("n", "<leader>yP", function()
   copy_current_path(false)
