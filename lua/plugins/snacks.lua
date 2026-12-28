@@ -18,6 +18,8 @@ return {
       },
     },
     opts = {
+      -- For directory arguments, persistence opens the explorer after session restore.
+      explorer = { enabled = vim.fn.isdirectory(vim.fn.argv(0)) == 0 },
       lazygit = { win = { width = 0.98, height = 0.98 } },
       picker = {
         actions = {
