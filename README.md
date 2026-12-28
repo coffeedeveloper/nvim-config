@@ -144,9 +144,17 @@ text is not marked, with camelCase words accepted.
 
 ## Sessions
 
-`persistence.nvim` keeps a separate session per project and Git branch, and
-restores it when Neovim starts without an explicit file (including `nvim .`).
-`<Space>ql` still restores the last global session.
+`persistence.nvim` shares a session across subdirectories of a Git worktree on
+the same branch. Each worktree has its own sessions. Detached HEAD uses the
+worktree root alone. Outside Git, the directory itself identifies the session.
+
+Starting with no arguments, `nvim .`, or `nvim <dir>` restores the branch's
+session or, if missing, the project's newest session. Saves stay tied to the
+startup root and branch even after `:cd` or a branch switch.
+
+- `<Space>qs` restores the current directory's exact root and branch session.
+- `<Space>ql` restores the current project's newest session across branches
+  and notifies you if none exists.
 
 ## Git workflow
 

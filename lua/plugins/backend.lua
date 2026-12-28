@@ -44,7 +44,16 @@ return {
         -- gopls and Intelephense still provide diagnostics without a linter config.
         golangcilint = {
           condition = function(ctx)
-            return vim.fs.root(ctx.filename, golangci_configs) ~= nil
+            local config = vim.fs.root(ctx.filename, golangci_configs)
+            if not config then
+              return false
+            end
+            local root = vim.fs.root(ctx.filename, { "go.mod", "go.work" })
+            local linter = require("lint").linters.golangcilint
+            linter.cwd = root or config
+            -- Keep nvim-lint's version-specific flags and replace only its target.
+            linter.args[#linter.args] = root and vim.fs.dirname(ctx.filename) or ctx.filename
+            return true
           end,
         },
         phpcs = {

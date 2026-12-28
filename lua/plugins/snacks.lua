@@ -1,6 +1,22 @@
+local function large_layout()
+  return { layout = { width = 0.98, height = 0.98 } }
+end
+
 return {
   {
     "folke/snacks.nvim",
+    keys = {
+      {
+        "<leader>ff",
+        function()
+          local explorer = Snacks.picker.get({ source = "explorer" })[1]
+          local item = explorer and explorer:is_focused() and explorer:current()
+          local folder = item and item.file and (item.dir and item.file or vim.fs.dirname(item.file))
+          Snacks.picker.files({ cwd = folder or LazyVim.root() })
+        end,
+        desc = "Find Files (Explorer Folder or Root)",
+      },
+    },
     opts = {
       lazygit = { win = { width = 0.98, height = 0.98 } },
       picker = {
@@ -39,7 +55,10 @@ return {
               },
             },
           },
+          grep = { layout = large_layout() },
+          git_status = { layout = large_layout() },
           files = {
+            layout = large_layout(),
             hidden = true,
             ignored = true,
             exclude = { "node_modules", ".git" },

@@ -218,6 +218,15 @@ map("n", "<leader>fv", function()
   Snacks.terminal(nil, { id = count, cwd = LazyVim.root(), win = { position = "right" } })
 end, { desc = "Terminal Vertical (Root Dir)" })
 
+map({ "n", "v" }, "<leader>cf", function()
+  local formatters, lsp = require("conform").list_formatters_to_run(0)
+  if #formatters == 0 and not lsp then
+    vim.notify("formatter not found", vim.log.levels.WARN)
+    return
+  end
+  LazyVim.format({ force = true })
+end, { desc = "Format" })
+
 local function hunk(args, root)
   if vim.fn.executable("hunk") ~= 1 then
     vim.notify("Hunk CLI is not installed or not available on PATH", vim.log.levels.ERROR)
